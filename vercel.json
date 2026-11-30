@@ -1,8 +1,9 @@
 {
+  "buildCommand": "node scripts/build-side-pages.js",
   "outputDirectory": ".",
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/nha-trai", "destination": "/index.html" },
-    { "source": "/nha-gai", "destination": "/index.html" }
+    { "source": "/nha-trai", "destination": "/nha-trai.html" },
+    { "source": "/nha-gai", "destination": "/nha-gai.html" }
   ]
 }

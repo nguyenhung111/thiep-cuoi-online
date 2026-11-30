@@ -68,6 +68,8 @@
 
   if (cfg.pageTitle) {
     document.title = cfg.pageTitle;
+    const ogTitleMeta = document.querySelector('meta[property="og:title"]');
+    if (ogTitleMeta) ogTitleMeta.setAttribute('content', cfg.pageTitle);
   }
 
   document.querySelectorAll('[data-field]').forEach((el) => {
