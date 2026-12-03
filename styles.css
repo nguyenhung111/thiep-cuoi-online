@@ -109,7 +109,6 @@ html, body {
 
 .freeform-canvas {
   width: 500px;
-  height: 7902px;
   position: relative;
   isolation: isolate;
   background-color: #ffffff;
@@ -147,6 +146,34 @@ html, body {
 .freeform-shape {
   width: 100%;
   height: 100%;
+}
+
+.thank-you {
+  position: relative;
+}
+
+.thank-you-photo {
+  height: auto;
+}
+
+.thank-you-copy {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: 80px 16px 0;
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.85);
+}
+
+.thank-you-copy p {
+  margin: 0;
+  font: 17px/1.55 'Lora', serif;
+  white-space: pre-line;
+}
+
+.thank-you-copy h2 {
+  margin: 12px 0 0;
+  font: 44px/1.2 'Uvn Hoa Tay 1 97b16e', cursive;
 }
 
 /* ==========================================================================
@@ -455,11 +482,27 @@ html, body {
 /* ==========================================================================
    Guestbook Block (bd-gb-mn)
    ========================================================================== */
+.invitation-end {
+  position: relative;
+  margin-top: 6331px;
+  background: #f8f6f2 url('public/assets/bg/paper-texture.jpg') center top / 100% auto repeat-y;
+}
+
+.guestbook-divider {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 62px;
+  object-fit: cover;
+}
+
 .bd-gb-mn {
-  padding: 46px 20px 24px;
+  position: relative;
+  width: 411px;
+  margin-inline: auto;
+  padding: 52px 20px 0;
   font-family: 'Inter', sans-serif;
   color: #911911;
-  height: 100%;
   display: flex;
   flex-direction: column;
 }
@@ -488,7 +531,7 @@ html, body {
   gap: 8px;
   width: 100%;
   max-width: 380px;
-  margin: 0 auto 18px;
+  margin: 0 auto;
 }
 
 .bd-gb-mn input,
@@ -586,14 +629,18 @@ html, body {
 }
 
 .bd-gb-mn .gb-list-wrap {
-  max-height: 210px;
   overflow-y: auto;
   position: relative;
+  margin-top: 18px;
   padding-top: 14px;
   padding-right: 6px;
   border-top: 1px solid rgba(145, 25, 17, 0.12);
   scrollbar-width: thin;
   scrollbar-color: rgba(145, 25, 17, 0.3) rgba(145, 25, 17, 0.05);
+}
+
+.bd-gb-mn .gb-list-wrap:has(.gb-list:empty) {
+  display: none;
 }
 
 .bd-gb-mn .gb-list {
@@ -605,6 +652,7 @@ html, body {
 .bd-gb-mn .gb-msg {
   padding: 4px 0 10px;
   border-bottom: 1px solid rgba(145, 25, 17, 0.08);
+  overflow-wrap: anywhere;
 }
 
 .bd-gb-mn .gb-name {
@@ -644,8 +692,21 @@ html, body {
 /* ==========================================================================
    RSVP Block (bd-rsvp-s)
    ========================================================================== */
+.wedding-note {
+  margin: 32px 12px 16px;
+  font: 14px/1.65 'Lora', serif;
+  text-align: center;
+  white-space: pre-line;
+}
+
+.rsvp-badge {
+  display: block;
+  margin-inline: auto;
+  object-fit: contain;
+}
+
 .bd-rsvp-s {
-  padding: 44px 32px 24px;
+  padding: 0 32px 24px;
   text-align: center;
   font-family: 'Cormorant Garamond', serif;
   color: #911911;
