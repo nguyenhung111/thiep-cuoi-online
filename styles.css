@@ -72,6 +72,14 @@
   src: url('public/assets/fonts/uvn-hoa-tay-1.ttf') format('truetype');
 }
 
+@font-face {
+  font-family: 'Tangerine';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('public/assets/fonts/tangerine-save-the-date.woff2') format('woff2');
+}
+
 /* ==========================================================================
    Base Layout & Canvas Framing
    ========================================================================== */
@@ -133,6 +141,12 @@ html, body {
   white-space: pre-line;
   word-break: break-word;
   user-select: text;
+}
+
+.save-the-date {
+  font: 400 27px/1 'Tangerine', cursive;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
 
 .freeform-image {
@@ -429,7 +443,6 @@ html, body {
   overflow: hidden;
   background-color: #eee5df;
   transition: transform 0.5s ease, opacity 0.5s ease;
-  cursor: pointer;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
 }
 
@@ -947,106 +960,6 @@ dialog.meli-dialog::backdrop {
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-}
-
-dialog.lightbox-dialog {
-  max-width: min(96vw, 760px);
-  background: #111;
-  color: #fff;
-}
-
-.lightbox-body {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 14px;
-  gap: 10px;
-}
-
-.lightbox-stage {
-  position: relative;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.lightbox-stage img {
-  max-width: 100%;
-  max-height: 70vh;
-  object-fit: contain;
-  border-radius: 8px;
-}
-
-.lightbox-nav {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 0;
-  background: rgba(0, 0, 0, 0.65);
-  color: #fff;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 4;
-}
-
-.lightbox-nav:hover { background: rgba(0, 0, 0, 0.88); }
-.lightbox-nav.prev { left: 8px; }
-.lightbox-nav.next { right: 8px; }
-
-.lightbox-counter {
-  font-family: 'Lora', serif;
-  font-size: 13px;
-  opacity: 0.8;
-}
-
-.lightbox-thumbs {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  max-width: 100%;
-  padding: 4px 2px;
-  scrollbar-width: thin;
-}
-
-.lightbox-thumb {
-  flex: 0 0 44px;
-  height: 56px;
-  padding: 0;
-  border: 2px solid transparent;
-  border-radius: 6px;
-  overflow: hidden;
-  background: #222;
-  cursor: pointer;
-  opacity: 0.55;
-  transition: opacity 0.15s, border-color 0.15s;
-}
-
-.lightbox-thumb.active {
-  opacity: 1;
-  border-color: #fff;
-}
-
-.lightbox-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.lightbox-close {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 5;
-  background: rgba(0, 0, 0, 0.65);
 }
 
 .visually-hidden {
