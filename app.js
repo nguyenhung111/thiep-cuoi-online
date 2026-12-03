@@ -183,8 +183,7 @@
     const qrImg = document.querySelector('#qr-dialog img');
     const bankInfo = document.querySelector('#qr-dialog .qr-bank-info');
     if (qrImg && cfg.bank.bankBin && cfg.bank.accountNumber) {
-      const nameParam = encodeURIComponent(cfg.bank.accountHolder || '');
-      qrImg.src = `https://img.vietqr.io/image/${cfg.bank.bankBin}-${cfg.bank.accountNumber}-compact2.png?accountName=${nameParam}`;
+      qrImg.src = `https://img.vietqr.io/image/${cfg.bank.bankBin}-${cfg.bank.accountNumber}-compact.png`;
       qrImg.alt = `Mã QR ${cfg.bank.bankName || 'Ngân hàng'}`;
     }
     if (bankInfo) {
@@ -423,15 +422,9 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. 3D Perspective Photo Album + Lightbox Dialog (Prev/Next + Thumbnails)
+     7. 3D Perspective Photo Album (Prev/Next + Swipe)
      ------------------------------------------------------------------------ */
   const albumSection = document.querySelector('.bd-alb-3d');
-  const lightboxDialog = document.getElementById('lightbox-dialog');
-  const lightboxImg = document.getElementById('lightbox-img');
-  const lightboxCounter = document.getElementById('lightbox-counter');
-  const lightboxThumbs = document.getElementById('lightbox-thumbs');
-  const lightboxPrev = document.getElementById('lightbox-prev');
-  const lightboxNext = document.getElementById('lightbox-next');
 
   if (albumSection) {
     const slides = Array.from(albumSection.querySelectorAll('.slide'));
@@ -441,64 +434,10 @@
     const stage = albumSection.querySelector('.stage');
     const total = slides.length;
     let idx = 0;
-    let lbIdx = 0;
     let paused = false;
     let albumVisible = false;
     let albumInLoadingRange = false;
     let timer = null;
-
-    function renderLightbox(targetIdx) {
-      if (!lightboxImg || !total) return;
-      lbIdx = ((targetIdx % total) + total) % total;
-      const img = slides[lbIdx]?.querySelector('img');
-      if (img) {
-        lightboxImg.src = img.dataset.fullSrc;
-        lightboxImg.alt = img.alt || `Ảnh cưới ${lbIdx + 1}`;
-      }
-      if (lightboxCounter) {
-        lightboxCounter.textContent = `${lbIdx + 1} / ${total}`;
-      }
-      if (lightboxThumbs) {
-        if (!lightboxThumbs.childElementCount) populateLightboxThumbs();
-        lightboxThumbs.querySelectorAll('.lightbox-thumb').forEach((btn, i) => {
-          btn.classList.toggle('active', i === lbIdx);
-        });
-      }
-    }
-
-    function populateLightboxThumbs() {
-      lightboxThumbs.replaceChildren(
-        ...slides.map((s, i) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'lightbox-thumb';
-          btn.setAttribute('aria-label', `Xem ảnh ${i + 1}`);
-          const thumbImg = document.createElement('img');
-          const source = s.querySelector('img')?.dataset.fullSrc;
-          if (source) {
-            thumbImg.src = cfg.photoPreviewWidths?.[source] ? photoPreviewUrl(source, 240) : source;
-          }
-          thumbImg.alt = `Ảnh thu nhỏ ${i + 1}`;
-          thumbImg.loading = 'lazy';
-          btn.appendChild(thumbImg);
-          btn.addEventListener('click', () => renderLightbox(i));
-          return btn;
-        })
-      );
-    }
-
-    if (lightboxPrev) {
-      lightboxPrev.addEventListener('click', () => renderLightbox(lbIdx - 1));
-    }
-    if (lightboxNext) {
-      lightboxNext.addEventListener('click', () => renderLightbox(lbIdx + 1));
-    }
-    if (lightboxDialog) {
-      lightboxDialog.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowLeft') renderLightbox(lbIdx - 1);
-        if (e.key === 'ArrowRight') renderLightbox(lbIdx + 1);
-      });
-    }
 
     function renderAlbum() {
       slides.forEach((s, i) => {
@@ -524,17 +463,6 @@
         s.style.transform = `translateX(${x}%) translateZ(${z}px) rotateY(${ry}deg) scale(${sc})`;
         s.style.opacity = String(op);
         s.style.zIndex = String(100 - abs);
-        s.style.pointerEvents = abs > 2 ? 'none' : 'auto';
-        s.onclick = () => {
-          if (d !== 0) {
-            idx = i;
-            renderAlbum();
-            restartAutoplay();
-          } else if (lightboxDialog && lightboxImg) {
-            renderLightbox(i);
-            lightboxDialog.showModal();
-          }
-        };
       });
       if (counter) counter.textContent = `${idx + 1} / ${total}`;
     }
@@ -634,7 +562,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     8. QR Gift Modal & Lightbox Light-Dismiss Fallback
+     8. QR Gift Modal & Light-Dismiss Fallback
      ------------------------------------------------------------------------ */
   const qrTrigger = document.getElementById('qr-box-trigger');
   const qrDialog = document.getElementById('qr-dialog');

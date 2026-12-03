@@ -28,7 +28,7 @@ function buildSideDescription(sideCfg) {
   return `Thiệp mời tham dự ${eventTitle}${dateLabel}`;
 }
 
-function renderSideHtml(templateHtml, sideCfg, ogImageUrl) {
+function renderSideHtml(templateHtml, sideCfg, shareHost) {
   const titleText = escapeHtmlAttr(sideCfg.pageTitle || 'Thiệp Cưới Online');
   const descText = escapeHtmlAttr(buildSideDescription(sideCfg));
 
@@ -47,19 +47,11 @@ function renderSideHtml(templateHtml, sideCfg, ogImageUrl) {
       `<meta property="og:description" content="${descText}">`
     );
 
-  if (ogImageUrl) {
-    const safeImg = escapeHtmlAttr(ogImageUrl);
-    if (html.includes('property="og:image"')) {
-      html = html.replace(
-        /<meta property="og:image" content="[^"]*">/,
-        `<meta property="og:image" content="${safeImg}">`
-      );
-    } else {
-      html = html.replace(
-        /<meta property="og:description" content="[^"]*">/,
-        `$&` + `\n  <meta property="og:image" content="${safeImg}">`
-      );
-    }
+  if (shareHost) {
+    html = html.replace(
+      /(<meta property="og:image" content="https:\/\/)[^/"]+/,
+      (_, prefix) => `${prefix}${escapeHtmlAttr(shareHost)}`
+    );
   }
 
   return html;
@@ -70,9 +62,10 @@ function main() {
   const sides = config.sides || {};
   const templateHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
 
-  const prodHost = (process.env.VERCEL_PROJECT_PRODUCTION_URL || '').trim();
-  const heroPhoto = config.photos && config.photos.hero ? config.photos.hero.replace(/^\/+/, '') : '';
-  const ogImageUrl = prodHost && heroPhoto ? `https://${prodHost}/${heroPhoto}` : '';
+  const deploymentHost = process.env.VERCEL_ENV === 'preview'
+    ? process.env.VERCEL_URL
+    : process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  const shareHost = (deploymentHost || '').trim();
 
   const outputs = [
     { fileName: 'nha-trai.html', sideKey: 'nha_trai' },
@@ -84,7 +77,7 @@ function main() {
     if (!sideCfg) {
       throw new Error(`Missing side configuration for "${sideKey}" in config.js`);
     }
-    const outputHtml = renderSideHtml(templateHtml, sideCfg, ogImageUrl);
+    const outputHtml = renderSideHtml(templateHtml, sideCfg, shareHost);
     fs.writeFileSync(path.join(ROOT_DIR, fileName), outputHtml, 'utf8');
     console.log(`Generated ${fileName} (${sideCfg.pageTitle})`);
   }
