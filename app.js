@@ -68,6 +68,71 @@
     bank: { ...(rawCfg.bank || {}), ...(sideCfg.bank || {}) },
   };
 
+  function photoPreviewUrl(source, width) {
+    return source
+      .replace(/^public\/assets\//, 'public/assets/previews/')
+      .replace(/\.jpe?g$/i, `-${width}.webp`);
+  }
+
+  function applyPhotoPreview(img, source, sizes = img.sizes) {
+    const widths = cfg.photoPreviewWidths?.[source];
+    if (widths?.length) {
+      img.sizes = sizes;
+      img.srcset = widths.map(width => `${photoPreviewUrl(source, width)} ${width}w`).join(', ');
+      img.src = photoPreviewUrl(source, widths[0]);
+    } else {
+      img.removeAttribute('srcset');
+      img.src = source;
+    }
+  }
+
+  function enablePhotoDetailOnZoom(img, source) {
+    const previewWidths = cfg.photoPreviewWidths?.[source];
+    if (!previewWidths?.length) return;
+
+    const previewWidth = Math.max(...previewWidths);
+    const normalSizes = img.sizes;
+    const layoutWidth = img.offsetWidth;
+    const viewport = window.visualViewport;
+
+    function updatePhotoDetail() {
+      const scale = viewport?.scale ?? 1;
+      if (scale === 1 && layoutWidth * window.devicePixelRatio <= previewWidth) {
+        if (img.sizes !== normalSizes) img.sizes = normalSizes;
+        return;
+      }
+
+      const rect = img.getBoundingClientRect();
+      const viewTop = viewport?.offsetTop ?? 0;
+      const viewLeft = viewport?.offsetLeft ?? 0;
+      const viewBottom = viewTop + (viewport?.height ?? window.innerHeight);
+      const viewRight = viewLeft + (viewport?.width ?? window.innerWidth);
+      const visibleWidth = Math.min(rect.right, viewRight) - Math.max(rect.left, viewLeft);
+      const visibleHeight = Math.min(rect.bottom, viewBottom) - Math.max(rect.top, viewTop);
+      if (visibleWidth <= 0 || visibleHeight <= 0) return;
+
+      const projectedWidth = Math.ceil(rect.width * scale);
+      if (projectedWidth * window.devicePixelRatio <= previewWidth) {
+        const sizes = scale > 1 ? `${projectedWidth}px` : normalSizes;
+        if (img.sizes !== sizes) img.sizes = sizes;
+        return;
+      }
+
+      img.srcset = `${source} 1x`;
+      img.src = source;
+      window.removeEventListener('resize', updatePhotoDetail);
+      window.removeEventListener('scroll', updatePhotoDetail);
+      viewport?.removeEventListener('resize', updatePhotoDetail);
+      viewport?.removeEventListener('scroll', updatePhotoDetail);
+    }
+
+    window.addEventListener('resize', updatePhotoDetail);
+    window.addEventListener('scroll', updatePhotoDetail, { passive: true });
+    viewport?.addEventListener('resize', updatePhotoDetail);
+    viewport?.addEventListener('scroll', updatePhotoDetail, { passive: true });
+    updatePhotoDetail();
+  }
+
   if (cfg.pageTitle) {
     document.title = cfg.pageTitle;
     const ogTitleMeta = document.querySelector('meta[property="og:title"]');
@@ -85,14 +150,12 @@
   if (cfg.photos) {
     document.querySelectorAll('[data-photo]').forEach((img) => {
       const key = img.dataset.photo;
-      if (!key) return;
-      if (key === 'firstPortrait' && cfg.firstPortraitPhotoKey && cfg.photos[cfg.firstPortraitPhotoKey]) {
-        img.src = cfg.photos[cfg.firstPortraitPhotoKey];
-      } else if (key === 'secondPortrait' && cfg.secondPortraitPhotoKey && cfg.photos[cfg.secondPortraitPhotoKey]) {
-        img.src = cfg.photos[cfg.secondPortraitPhotoKey];
-      } else if (cfg.photos[key]) {
-        img.src = cfg.photos[key];
-      }
+      const photoKey = key === 'firstPortrait' ? cfg.firstPortraitPhotoKey
+        : key === 'secondPortrait' ? cfg.secondPortraitPhotoKey : key;
+      const source = cfg.photos[photoKey] || cfg.photos[key];
+      if (!source) return;
+      applyPhotoPreview(img, source);
+      if (key === 'storyIntro') enablePhotoDetailOnZoom(img, source);
     });
     if (Array.isArray(cfg.photos.album) && cfg.photos.album.length) {
       const track = document.querySelector('.bd-alb-3d .track');
@@ -102,9 +165,9 @@
             const slide = document.createElement('div');
             slide.className = 'slide';
             const img = document.createElement('img');
-            img.src = url;
+            img.dataset.fullSrc = url;
             img.alt = `Ảnh cưới ${idx + 1}`;
-            img.loading = 'lazy';
+            img.decoding = 'async';
             slide.appendChild(img);
             return slide;
           })
@@ -357,8 +420,6 @@
     window.addEventListener('click', unlockOnce, { passive: true });
     window.addEventListener('keydown', unlockOnce);
 
-    // Thử tự động phát ngay khi mở thiệp (nếu trình duyệt cho phép)
-    tryPlayMusic();
   }
 
   /* ------------------------------------------------------------------------
@@ -383,6 +444,7 @@
     let lbIdx = 0;
     let paused = false;
     let albumVisible = false;
+    let albumInLoadingRange = false;
     let timer = null;
 
     function renderLightbox(targetIdx) {
@@ -390,20 +452,21 @@
       lbIdx = ((targetIdx % total) + total) % total;
       const img = slides[lbIdx]?.querySelector('img');
       if (img) {
-        lightboxImg.src = img.src;
+        lightboxImg.src = img.dataset.fullSrc;
         lightboxImg.alt = img.alt || `Ảnh cưới ${lbIdx + 1}`;
       }
       if (lightboxCounter) {
         lightboxCounter.textContent = `${lbIdx + 1} / ${total}`;
       }
       if (lightboxThumbs) {
+        if (!lightboxThumbs.childElementCount) populateLightboxThumbs();
         lightboxThumbs.querySelectorAll('.lightbox-thumb').forEach((btn, i) => {
           btn.classList.toggle('active', i === lbIdx);
         });
       }
     }
 
-    if (lightboxThumbs && total) {
+    function populateLightboxThumbs() {
       lightboxThumbs.replaceChildren(
         ...slides.map((s, i) => {
           const btn = document.createElement('button');
@@ -411,8 +474,10 @@
           btn.className = 'lightbox-thumb';
           btn.setAttribute('aria-label', `Xem ảnh ${i + 1}`);
           const thumbImg = document.createElement('img');
-          const srcImg = s.querySelector('img');
-          thumbImg.src = srcImg ? srcImg.src : '';
+          const source = s.querySelector('img')?.dataset.fullSrc;
+          if (source) {
+            thumbImg.src = cfg.photoPreviewWidths?.[source] ? photoPreviewUrl(source, 240) : source;
+          }
           thumbImg.alt = `Ảnh thu nhỏ ${i + 1}`;
           thumbImg.loading = 'lazy';
           btn.appendChild(thumbImg);
@@ -446,6 +511,15 @@
         const ry = d * 45;
         const sc = abs === 0 ? 1 : abs === 1 ? 0.85 : 0.7;
         const op = abs === 0 ? 1 : abs === 1 ? 0.75 : abs === 2 ? 0.5 : 0;
+
+        if (albumInLoadingRange && abs <= 2) {
+          const img = s.querySelector('img[data-full-src]:not([src])');
+          if (img) {
+            const landscape = /album-(13|15)\.jpg$/.test(img.dataset.fullSrc);
+            const sizes = landscape ? '(max-width: 500px) 76vw, 380px' : '(max-width: 500px) 38vw, 190px';
+            applyPhotoPreview(img, img.dataset.fullSrc, sizes);
+          }
+        }
 
         s.style.transform = `translateX(${x}%) translateZ(${z}px) rotateY(${ry}deg) scale(${sc})`;
         s.style.opacity = String(op);
@@ -538,6 +612,13 @@
 
     renderAlbum();
     if (typeof IntersectionObserver !== 'undefined') {
+      const albumLoader = new IntersectionObserver(([entry], observer) => {
+        if (!entry.isIntersecting) return;
+        albumInLoadingRange = true;
+        renderAlbum();
+        observer.disconnect();
+      }, { rootMargin: '320px 0px' });
+      albumLoader.observe(albumSection);
       const albumObserver = new IntersectionObserver(([entry]) => {
         albumVisible = entry.isIntersecting;
         if (albumVisible) startAutoplay();
@@ -546,6 +627,8 @@
       albumObserver.observe(albumSection);
     } else {
       albumVisible = true;
+      albumInLoadingRange = true;
+      renderAlbum();
       startAutoplay();
     }
   }
