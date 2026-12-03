@@ -427,6 +427,7 @@ html, body {
   margin-left: calc(var(--w) / -2);
   border-radius: 16px;
   overflow: hidden;
+  background-color: #eee5df;
   transition: transform 0.5s ease, opacity 0.5s ease;
   cursor: pointer;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
@@ -437,6 +438,7 @@ html, body {
   height: 100%;
   object-fit: cover;
   display: block;
+  color: transparent;
 }
 
 .bd-alb-3d .nav {

@@ -3,6 +3,15 @@
  * Tự động nhận diện qua subdomain (vd: nhatrai.*, nhagai.*) hoặc ?side=nha_trai | ?side=nha_gai
  */
 (function () {
+  const BRIDE_SIDE_PORTRAIT = 'public/assets/bg/ảnh-cô-dâu-nha-gái.jpg';
+  const PHOTO_PREVIEW_WIDTHS = Object.fromEntries([
+    ...Array.from({ length: 18 }, (_, index) => [
+      `public/assets/album/album-${String(index + 1).padStart(2, '0')}.jpg`,
+      [800, 1600],
+    ]),
+    [BRIDE_SIDE_PORTRAIT, [800, 1365]],
+  ]);
+
   const COMMON_PHOTOS = {
     hero: 'public/assets/album/album-08.jpg',
     storyIntro: 'public/assets/album/album-01.jpg',
@@ -83,6 +92,7 @@
 
     // Ảnh chung
     photos: COMMON_PHOTOS,
+    photoPreviewWidths: PHOTO_PREVIEW_WIDTHS,
 
     // Cấu hình riêng cho Nhà Trai và Nhà Gái
     sides: {
@@ -138,7 +148,7 @@
 
       nha_gai: {
         sideKey: 'nha_gai',
-        photos: { bridePortrait: 'public/assets/bg/ảnh-cô-dâu-nha-gái.jpg' },
+        photos: { bridePortrait: BRIDE_SIDE_PORTRAIT },
         pageTitle: 'Quỳnh Trang & Văn Hưng · Thiệp Cưới Online',
         heroCoupleTitle: 'QUỲNH TRANG & VĂN HƯNG',
         monogramLeft: 'H',
