@@ -72,6 +72,14 @@
   src: url('public/assets/fonts/uvn-hoa-tay-1.ttf') format('truetype');
 }
 
+@font-face {
+  font-family: 'Tangerine';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('public/assets/fonts/tangerine-save-the-date.woff2') format('woff2');
+}
+
 /* ==========================================================================
    Base Layout & Canvas Framing
    ========================================================================== */
@@ -133,6 +141,12 @@ html, body {
   white-space: pre-line;
   word-break: break-word;
   user-select: text;
+}
+
+.save-the-date {
+  font: 400 27px/1 'Tangerine', cursive;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
 
 .freeform-image {
