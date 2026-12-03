@@ -2,7 +2,6 @@
   'use strict';
 
   const CANVAS_WIDTH = 500;
-  const CANVAS_HEIGHT = 7902;
   const reducedMotion =
     window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -18,11 +17,14 @@
     const vw = document.documentElement.clientWidth || window.innerWidth;
     const scale = vw < CANVAS_WIDTH ? vw / CANVAS_WIDTH : 1;
     canvasEl.style.transform = scale < 1 ? `scale(${scale})` : 'none';
-    viewportEl.style.height = `${Math.round(CANVAS_HEIGHT * scale)}px`;
+    viewportEl.style.height = `${Math.ceil(canvasEl.offsetHeight * scale)}px`;
   }
 
   updateCanvasScale();
   window.addEventListener('resize', updateCanvasScale);
+  if (canvasEl && typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(updateCanvasScale).observe(canvasEl);
+  }
 
   /* ------------------------------------------------------------------------
      2. Resolve Side (nha_trai | nha_gai) + Apply WEDDING_CONFIG + Visitor Name
@@ -380,6 +382,7 @@
     let idx = 0;
     let lbIdx = 0;
     let paused = false;
+    let albumVisible = false;
     let timer = null;
 
     function renderLightbox(targetIdx) {
@@ -463,7 +466,7 @@
     }
 
     function startAutoplay() {
-      if (reducedMotion || paused || total <= 1) return;
+      if (reducedMotion || paused || !albumVisible || total <= 1) return;
       stopAutoplay();
       timer = setInterval(() => {
         idx = (idx + 1) % total;
@@ -534,7 +537,17 @@
     }
 
     renderAlbum();
-    startAutoplay();
+    if (typeof IntersectionObserver !== 'undefined') {
+      const albumObserver = new IntersectionObserver(([entry]) => {
+        albumVisible = entry.isIntersecting;
+        if (albumVisible) startAutoplay();
+        else stopAutoplay();
+      }, { threshold: 0.25 });
+      albumObserver.observe(albumSection);
+    } else {
+      albumVisible = true;
+      startAutoplay();
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -585,6 +598,7 @@
   const gbForm = document.getElementById('guestbook-form');
   const gbListWrap = document.getElementById('gb-list-wrap');
   const gbList = document.getElementById('gb-list');
+  const visibleWishCount = 3;
   const GB_STORAGE_KEY = 'meli_clone_guestbook_v1';
   const sheetApiUrl = (cfg.googleSheetApiUrl || '').trim();
 
@@ -598,23 +612,28 @@
     }).catch(() => {});
   }
 
-  const defaultMessages = [
-    { name: 'Quỳnh Anh', side: 'nha_gai', message: 'Chúc mừng hai bạn! Hạnh phúc trọn đời nhé.' },
-    { name: 'Minh Đức', side: 'nha_trai', message: 'Chúc đôi vợ chồng son sắt, vạn sự như ý.' },
-    { name: 'Linh', side: 'nha_gai', message: 'Chúc đám cưới vui vẻ.' },
-  ];
-
   function loadMessages() {
     try {
       const saved = JSON.parse(localStorage.getItem(GB_STORAGE_KEY) || 'null');
-      return Array.isArray(saved) && saved.length ? saved : defaultMessages;
+      return Array.isArray(saved) ? saved : [];
     } catch {
-      return defaultMessages;
+      return [];
     }
   }
 
+  function updateGuestbookHeight() {
+    const lastVisible = gbList.children[visibleWishCount - 1];
+    gbListWrap.style.maxHeight = gbList.children.length > visibleWishCount
+      ? `${gbListWrap.clientTop + lastVisible.offsetTop + lastVisible.offsetHeight}px`
+      : '';
+  }
+
+  const guestbookResizeObserver = gbListWrap && typeof ResizeObserver !== 'undefined'
+    ? new ResizeObserver(updateGuestbookHeight)
+    : null;
+
   function renderMessages(items) {
-    if (!gbList) return;
+    guestbookResizeObserver?.disconnect();
     gbList.replaceChildren();
     items.forEach((item) => {
       const row = document.createElement('div');
@@ -636,25 +655,35 @@
       row.append(nameDiv, textDiv);
       gbList.appendChild(row);
     });
+    gbListWrap.scrollTop = 0;
+    updateGuestbookHeight();
+    if (guestbookResizeObserver && items.length > visibleWishCount) {
+      for (let i = 0; i < visibleWishCount; i++) {
+        guestbookResizeObserver.observe(gbList.children[i]);
+      }
+    }
   }
 
   if (gbForm && gbList && gbListWrap) {
     let messages = loadMessages();
-    renderMessages(messages);
 
     if (sheetApiUrl) {
-      fetch(sheetApiUrl)
-        .then((res) => res.json())
-        .then((data) => {
-          if (data && Array.isArray(data.guestbook) && data.guestbook.length) {
-            messages = data.guestbook;
-            renderMessages(messages);
-            try {
-              localStorage.setItem(GB_STORAGE_KEY, JSON.stringify(messages));
-            } catch {}
-          }
+      fetch(sheetApiUrl, { cache: 'no-store' })
+        .then((res) => {
+          if (!res.ok) throw new Error('Guestbook request failed');
+          return res.json();
         })
-        .catch(() => {});
+        .then((data) => {
+          if (!Array.isArray(data?.guestbook)) throw new Error('Invalid guestbook response');
+          messages = data.guestbook;
+          renderMessages(messages);
+          try {
+            localStorage.setItem(GB_STORAGE_KEY, JSON.stringify(messages));
+          } catch {}
+        })
+        .catch(() => renderMessages(messages));
+    } else {
+      renderMessages(messages);
     }
 
     gbForm.addEventListener('submit', (e) => {
