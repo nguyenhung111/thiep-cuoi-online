@@ -13,7 +13,7 @@
   ]);
 
   const COMMON_PHOTOS = {
-    hero: 'public/assets/album/album-08.jpg',
+    hero: 'public/assets/album/album-07.jpg',
     storyIntro: 'public/assets/album/album-01.jpg',
     coupleBackground: 'public/assets/album/album-16.jpg',
     groomPortrait: 'public/assets/album/album-17.jpg',
