@@ -19,7 +19,7 @@
     groomPortrait: 'public/assets/album/album-17.jpg',
     bridePortrait: 'public/assets/album/album-06.jpg',
     foreverBanner: 'public/assets/album/album-13.jpg',
-    momentRight: 'public/assets/album/album-07.jpg',
+    momentRight: 'public/assets/album/album-08.jpg',
     momentLeft: 'public/assets/album/album-10.jpg',
     momentBottom: 'public/assets/album/album-12.jpg',
     thankYouBg: 'public/assets/album/album-05.jpg',
