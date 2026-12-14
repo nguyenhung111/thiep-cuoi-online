@@ -41,6 +41,13 @@
       'public/assets/album/album-13.jpg',
       'public/assets/album/album-16.jpg',
       'public/assets/album/album-17.jpg',
+      'public/assets/album/album-19.jpg',
+      'public/assets/album/album-20.jpg',
+      'public/assets/album/album-21.jpg',
+      'public/assets/album/album-22.jpg',
+      'public/assets/album/album-23.jpg',
+      'public/assets/album/album-24.jpg',
+      'public/assets/album/album-25.jpg',
     ],
   };
 
