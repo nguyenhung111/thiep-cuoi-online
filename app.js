@@ -362,6 +362,7 @@
   const bgAudio = document.getElementById('bg-music');
   const musicBtn = document.getElementById('music-fab');
   let userPausedMusic = false;
+  let musicWasPlayingBeforeHidden = false;
 
   function syncMusicUI() {
     if (!musicBtn || !bgAudio) return;
@@ -413,6 +414,19 @@
 
     bgAudio.addEventListener('play', syncMusicUI);
     bgAudio.addEventListener('pause', syncMusicUI);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        musicWasPlayingBeforeHidden = !bgAudio.paused && !userPausedMusic;
+        if (musicWasPlayingBeforeHidden) bgAudio.pause();
+        return;
+      }
+
+      if (musicWasPlayingBeforeHidden && !userPausedMusic) {
+        bgAudio.play().then(syncMusicUI).catch(() => {});
+      }
+      musicWasPlayingBeforeHidden = false;
+    });
 
     window.addEventListener('pointerdown', unlockOnce, { passive: true });
     window.addEventListener('touchstart', unlockOnce, { passive: true });
